@@ -11,6 +11,8 @@ const WRITABLE_FIELDS = [
   'eligibility',
 ];
 
+const ELIGIBILITY_FIELDS = ['programs', 'years', 'branches', 'minCgpa'];
+
 function pickWritableFields(body) {
   const data = {};
   for (const field of WRITABLE_FIELDS) {
@@ -68,7 +70,17 @@ async function updateDrive(req, res, next) {
       return res.status(403).json({ message: 'Forbidden' });
     }
 
-    Object.assign(drive, pickWritableFields(req.body));
+    const { eligibility, ...data } = pickWritableFields(req.body);
+    Object.assign(drive, data);
+
+    if (eligibility) {
+      for (const key of ELIGIBILITY_FIELDS) {
+        if (eligibility[key] !== undefined) {
+          drive.eligibility[key] = eligibility[key];
+        }
+      }
+    }
+
     await drive.save();
 
     res.json({ drive });
