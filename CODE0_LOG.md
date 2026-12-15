@@ -95,3 +95,12 @@ what I checked myself, and what changed as a result.
   `"role": "coordinator"`. Year and CGPA were stored as numbers; role stayed "student".
 - **Outcome:** Tested: incomplete profile, then the "complete your profile" reason;
   eligible profile, then eligible: true; CGPA 7.5, then "Requires CGPA of at least 8".
+
+## Task 7: Job applications
+
+- **What I asked Code0:** Apply to drives (blocked if ineligible or duplicate), applicant
+  lists for coordinators, a student's own applications, status updates, hasApplied flag.
+- **What it gave me:** Instead of check-then-insert, Code0 relied on a unique compound
+  index and turned the duplicate-key error into a 409. I reviewed this: it's better,
+  because check-then-insert has a race condition and the index makes it atomic.
+- **Outcome:** Tested: eligible student applies (201), applies again (409).
