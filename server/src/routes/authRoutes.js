@@ -6,14 +6,16 @@ const validate = require('../middleware/validate');
 const router = express.Router();
 
 const registerRules = [
-  body('name').notEmpty().withMessage('Name is required'),
-  body('email').isEmail().withMessage('A valid email is required'),
+  body('name').trim().notEmpty().withMessage('Name is required'),
+  body('email').trim().toLowerCase().isEmail().withMessage('A valid email is required'),
   body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters'),
-  body('role').isIn(['student', 'coordinator']).withMessage("Role must be 'student' or 'coordinator'"),
+  body('role')
+    .isIn(['student', 'coordinator'])
+    .withMessage("Role must be 'student' or 'coordinator'"),
 ];
 
 const loginRules = [
-  body('email').isEmail().withMessage('A valid email is required'),
+  body('email').trim().toLowerCase().isEmail().withMessage('A valid email is required'),
   body('password').notEmpty().withMessage('Password is required'),
 ];
 
