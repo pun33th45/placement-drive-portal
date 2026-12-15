@@ -43,3 +43,14 @@ what I checked myself, and what changed as a result.
   check, Jest/Supertest setup). No feature code.
 - **Claude (chat):** planning, code review and debugging help. Suggested extra handling in
   the central error handler for MongoDB duplicate-key, validation and cast errors.
+
+  ## Task 3: Auth and role middleware
+
+- **What I asked Code0:** auth middleware that verifies the JWT and loads the user, and a
+  requireRole(...roles) middleware; protect GET /api/auth/me.
+- **What it gave me:** Both middleware files and an explanation of 401 vs 403.
+- **What I checked myself:** requireRole assumed req.user always exists. If it's used on a
+  route without auth before it, the server would crash with a 500.
+- **What I changed:** Added a `!req.user` guard so it returns 403 instead of crashing.
+- **Outcome:** /me tested in Thunder Client: valid token (200), no token (401),
+  fake token (401).
