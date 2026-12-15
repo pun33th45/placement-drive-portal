@@ -78,5 +78,7 @@ router.put(
   driveController.updateDrive,
 );
 router.delete('/:id', auth, requireRole('coordinator'), driveController.deleteDrive);
+router.post('/:id/apply', auth, requireRole('student'), driveController.applyToDrive);
+router.get('/:id/applicants', auth, requireRole('coordinator'), driveController.getApplicants);
 
 module.exports = router;
