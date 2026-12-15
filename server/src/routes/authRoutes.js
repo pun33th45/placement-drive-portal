@@ -2,6 +2,7 @@ const express = require('express');
 const { body } = require('express-validator');
 const authController = require('../controllers/authController');
 const validate = require('../middleware/validate');
+const auth = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -22,7 +23,6 @@ const loginRules = [
 router.post('/register', registerRules, validate, authController.register);
 router.post('/login', loginRules, validate, authController.login);
 
-// TODO: protect with auth middleware once it exists
-router.get('/me', authController.me);
+router.get('/me', auth, authController.me);
 
 module.exports = router;
