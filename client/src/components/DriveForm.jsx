@@ -61,8 +61,11 @@ function DriveForm({ initialValues, onSubmit, onCancel, submitting, error }) {
   }
 
   return (
-    <form className="form" onSubmit={handleSubmit}>
-      <ErrorMessage error={error} />
+    <form className="form form-grid" onSubmit={handleSubmit}>
+      <div className="form-span-2">
+        <ErrorMessage error={error} />
+      </div>
+
       <label>
         Company
         <input type="text" name="company" required value={form.company} onChange={handleChange} />
@@ -71,10 +74,12 @@ function DriveForm({ initialValues, onSubmit, onCancel, submitting, error }) {
         Title
         <input type="text" name="title" required value={form.title} onChange={handleChange} />
       </label>
-      <label>
+
+      <label className="form-span-2">
         Description
         <textarea name="description" value={form.description} onChange={handleChange} />
       </label>
+
       <label>
         Stipend
         <input type="text" name="stipend" value={form.stipend} onChange={handleChange} />
@@ -104,11 +109,11 @@ function DriveForm({ initialValues, onSubmit, onCancel, submitting, error }) {
         />
       </label>
 
-      <fieldset>
+      <fieldset className="form-span-2">
         <legend>Eligible programs (any, if none selected)</legend>
         <div className="form-checkbox-group">
           {PROGRAMS.map((program) => (
-            <label key={program}>
+            <label className="chip" key={program}>
               <input
                 type="checkbox"
                 checked={form.programs.includes(program)}
@@ -120,11 +125,11 @@ function DriveForm({ initialValues, onSubmit, onCancel, submitting, error }) {
         </div>
       </fieldset>
 
-      <fieldset>
+      <fieldset className="form-span-2">
         <legend>Eligible years (any, if none selected)</legend>
         <div className="form-checkbox-group">
           {YEARS.map((year) => (
-            <label key={year}>
+            <label className="chip" key={year}>
               <input
                 type="checkbox"
                 checked={form.years.includes(year)}
@@ -153,7 +158,7 @@ function DriveForm({ initialValues, onSubmit, onCancel, submitting, error }) {
         />
       </label>
 
-      <div className="form-actions">
+      <div className="form-actions form-span-2">
         <button type="submit" className="button" disabled={submitting}>
           {submitting ? 'Saving...' : 'Save'}
         </button>
