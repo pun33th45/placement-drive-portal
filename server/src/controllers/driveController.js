@@ -1,4 +1,5 @@
 const Drive = require('../models/Drive');
+const checkEligibility = require('../utils/eligibility');
 
 const WRITABLE_FIELDS = [
   'company',
@@ -23,6 +24,15 @@ function pickWritableFields(body) {
   return data;
 }
 
+function withEligibility(drive, req) {
+  if (req.user.role !== 'student') {
+    return drive;
+  }
+  const plain = drive.toJSON();
+  plain.myEligibility = checkEligibility(req.user, drive);
+  return plain;
+}
+
 async function createDrive(req, res, next) {
   try {
     const data = pickWritableFields(req.body);
@@ -41,7 +51,7 @@ async function getDrives(req, res, next) {
     const filter = req.user.role === 'coordinator' ? { createdBy: req.user._id } : {};
     const drives = await Drive.find(filter).sort({ deadline: 1 });
 
-    res.json({ drives });
+    res.json({ drives: drives.map((drive) => withEligibility(drive, req)) });
   } catch (err) {
     next(err);
   }
@@ -54,7 +64,7 @@ async function getDriveById(req, res, next) {
       return res.status(404).json({ message: 'Drive not found' });
     }
 
-    res.json({ drive });
+    res.json({ drive: withEligibility(drive, req) });
   } catch (err) {
     next(err);
   }

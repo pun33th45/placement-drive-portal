@@ -69,3 +69,29 @@ what I checked myself, and what changed as a result.
   eligibility key by key. Re-tested: only minCgpa changes now.
 - **Outcome:** Tested in Thunder Client: coordinator creates a drive (201), lists own
   drives (200), student tries to create (403), partial update keeps other fields (200).
+
+## Task 5: Eligibility checker with unit tests
+
+- **What I asked Code0:** A pure checkEligibility(student, drive, now) function that
+  returns every failing reason, plus Jest unit tests.
+- **What it gave me:** The function and 12 tests (eligible, each rule failing alone,
+  all failing at once, empty = any, case-insensitive branch, CGPA at the boundary,
+  incomplete profile). All 13 tests in the suite pass.
+- **What I checked myself:** That a CGPA of 0 isn't treated as "missing"
+  (it uses `=== undefined`, not `!cgpa`). Spotted that `years.includes()` is
+  type-sensitive, so the profile endpoint must store year as a number. That's
+  handled in the next task.
+- **Why `now` is a parameter:** so the deadline tests don't depend on today's date.
+- **Outcome:** Core business logic is isolated from the database and fully unit-tested.
+
+## Task 6: Student profile and eligibility in drive listings
+
+- **What I asked Code0:** A student-only profile endpoint that converts year/CGPA to
+  numbers, and a myEligibility field on drives for students.
+- **What it gave me:** The profile endpoint with a field whitelist, and a helper that
+  adds myEligibility. Code0 caught on its own that a field added to a Mongoose document
+  disappears from the JSON response, so it converts to a plain object first.
+- **What I checked myself:** Sent year and CGPA as text ("3", "8.5") and a sneaky
+  `"role": "coordinator"`. Year and CGPA were stored as numbers; role stayed "student".
+- **Outcome:** Tested: incomplete profile, then the "complete your profile" reason;
+  eligible profile, then eligible: true; CGPA 7.5, then "Requires CGPA of at least 8".
