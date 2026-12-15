@@ -33,6 +33,7 @@ function Register() {
     <div className="auth-page">
       <form className="card form" onSubmit={handleSubmit}>
         <h2>Register</h2>
+        <p className="auth-tagline">Find drives you're eligible for, apply in one click.</p>
         <ErrorMessage error={error} />
         <label>
           Name
@@ -61,7 +62,7 @@ function Register() {
           </select>
         </label>
         <div className="form-actions">
-          <button type="submit" className="button" disabled={submitting}>
+          <button type="submit" className="button button-block" disabled={submitting}>
             {submitting ? 'Creating account...' : 'Register'}
           </button>
         </div>

@@ -1,22 +1,31 @@
-function EligibilityBadge({ eligibility }) {
+export function EligibilityBadge({ eligibility }) {
   if (!eligibility) {
     return null;
   }
 
-  const { eligible, reasons } = eligibility;
+  const { eligible } = eligibility;
 
   return (
-    <div>
-      <span className={`badge ${eligible ? 'badge-eligible' : 'badge-not-eligible'}`}>
-        {eligible ? 'Eligible' : 'Not eligible'}
-      </span>
-      {!eligible && reasons?.length > 0 && (
-        <ul className="reasons-list">
-          {reasons.map((reason, index) => (
-            <li key={index}>{reason}</li>
-          ))}
-        </ul>
-      )}
+    <span
+      className={`badge eligibility-badge ${eligible ? 'badge-eligible' : 'badge-not-eligible'}`}
+    >
+      {eligible ? 'Eligible' : 'Not eligible'}
+    </span>
+  );
+}
+
+export function EligibilityReasons({ eligibility }) {
+  if (!eligibility || eligibility.eligible || !eligibility.reasons?.length) {
+    return null;
+  }
+
+  return (
+    <div className="callout callout-danger">
+      <ul>
+        {eligibility.reasons.map((reason, index) => (
+          <li key={index}>{reason}</li>
+        ))}
+      </ul>
     </div>
   );
 }

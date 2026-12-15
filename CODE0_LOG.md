@@ -104,3 +104,16 @@ what I checked myself, and what changed as a result.
   index and turned the duplicate-key error into a 409. I reviewed this: it's better,
   because check-then-insert has a race condition and the index makes it atomic.
 - **Outcome:** Tested: eligible student applies (201), applies again (409).
+
+## Task 8: React frontend and UI polish
+
+- **What I asked Code0:** The full React frontend (auth, protected routes, student and
+  coordinator dashboards), then a visual polish pass.
+- **What it gave me:** All pages and components; it ran build and lint after each step.
+- **What I checked myself:** After the polish, Code0 said the applicant status dropdown
+  would "pick up the shared input styling automatically", but those styles were scoped
+  to `.form select` and the table isn't in a form. I also spotted that the eligibility
+  reasons box was inside the absolutely-positioned badge, so it would overlap the title.
+- **What I changed:** Asked Code0 to add table-select styling and split the badge from the
+  reasons callout. Verified both visually.
+- **Outcome:** Clean, consistent UI; build, lint and all 13 server tests pass.

@@ -116,7 +116,11 @@ function CoordinatorDashboard() {
   if (view === 'form') {
     return (
       <section>
-        <h2>{editingDrive ? 'Edit drive' : 'Create drive'}</h2>
+        <div className="page-header">
+          <div className="page-header-title">
+            <h2>{editingDrive ? 'Edit drive' : 'Create drive'}</h2>
+          </div>
+        </div>
         <DriveForm
           initialValues={editingDrive}
           onSubmit={handleFormSubmit}
@@ -131,17 +135,30 @@ function CoordinatorDashboard() {
   if (view === 'applicants') {
     return (
       <section>
-        <h2>Applicants for {applicantsDrive.title}</h2>
-        <button type="button" className="button button-secondary" onClick={() => setView('list')}>
-          Back to drives
-        </button>
+        <div className="page-header">
+          <div className="page-header-title">
+            <h2>Applicants for {applicantsDrive.title}</h2>
+            <p className="page-header-subtitle">{applicants.length} applicant(s)</p>
+          </div>
+          <div className="page-header-actions">
+            <button
+              type="button"
+              className="button button-secondary button-sm"
+              onClick={() => setView('list')}
+            >
+              Back to drives
+            </button>
+          </div>
+        </div>
         <ErrorMessage error={applicantsError} />
         {applicantsLoading ? (
           <p className="loading">Loading applicants...</p>
         ) : applicants.length === 0 ? (
-          <p>No applicants yet.</p>
+          <p className="empty-state">📭 No applicants yet</p>
         ) : (
-          <ApplicantsTable applicants={applicants} onStatusChange={handleStatusChange} />
+          <div className="card">
+            <ApplicantsTable applicants={applicants} onStatusChange={handleStatusChange} />
+          </div>
         )}
       </section>
     );
@@ -149,39 +166,56 @@ function CoordinatorDashboard() {
 
   return (
     <section>
-      <div className="form-actions">
-        <h2>My Drives</h2>
+      <div className="page-header">
+        <div className="page-header-title">
+          <h2>My Drives</h2>
+          <p className="page-header-subtitle">Drives you've posted</p>
+        </div>
+        <div className="page-header-actions">
+          <button type="button" className="button" onClick={handleCreateClick}>
+            Create drive
+          </button>
+        </div>
       </div>
-      <button type="button" className="button" onClick={handleCreateClick}>
-        Create drive
-      </button>
       <ErrorMessage error={drivesError} />
       {drivesLoading ? (
         <p className="loading">Loading drives...</p>
+      ) : drives.length === 0 ? (
+        <p className="empty-state">📭 No drives yet</p>
       ) : (
         <div className="card-grid">
           {drives.map((drive) => (
             <div className="card" key={drive._id}>
-              <h3>{drive.title}</h3>
-              <p>{drive.company}</p>
-              <p>Stipend: {drive.stipend || 'not specified'}</p>
-              <p>Location: {drive.location || 'not specified'}</p>
-              <p>Mode: {drive.mode}</p>
-              <p>Deadline: {formatDate(drive.deadline)}</p>
-              <div className="form-actions">
-                <button type="button" className="button" onClick={() => handleEditClick(drive)}>
+              <p className="eyebrow">{drive.company}</p>
+              <h3 className="drive-title">{drive.title}</h3>
+              <dl className="detail-list">
+                <dt>Stipend</dt>
+                <dd>{drive.stipend || 'not specified'}</dd>
+                <dt>Location</dt>
+                <dd>{drive.location || 'not specified'}</dd>
+                <dt>Mode</dt>
+                <dd>{drive.mode}</dd>
+                <dt>Deadline</dt>
+                <dd>{formatDate(drive.deadline)}</dd>
+              </dl>
+              <div className="card-footer">
+                <button
+                  type="button"
+                  className="button button-sm"
+                  onClick={() => handleEditClick(drive)}
+                >
                   Edit
                 </button>
                 <button
                   type="button"
-                  className="button button-danger"
+                  className="button button-danger button-sm"
                   onClick={() => handleDelete(drive)}
                 >
                   Delete
                 </button>
                 <button
                   type="button"
-                  className="button button-secondary"
+                  className="button button-secondary button-sm"
                   onClick={() => handleViewApplicants(drive)}
                 >
                   View applicants
