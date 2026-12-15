@@ -1,0 +1,16 @@
+{
+  "name": "placement-drive-portal",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "format": "prettier --write ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "private": true,
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}
