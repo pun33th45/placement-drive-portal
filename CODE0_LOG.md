@@ -54,3 +54,18 @@ what I checked myself, and what changed as a result.
 - **What I changed:** Added a `!req.user` guard so it returns 403 instead of crashing.
 - **Outcome:** /me tested in Thunder Client: valid token (200), no token (401),
   fake token (401).
+
+  ## Task 4: Drive model and CRUD endpoints
+
+- **What I asked Code0:** A Drive model with nested eligibility rules, and CRUD endpoints
+  where only coordinators can create, and only the creator can edit or delete.
+- **What it gave me:** A plan (reviewed and approved), then the controller and routes.
+  It used a field whitelist so `createdBy` always comes from the logged-in user, and
+  compared ObjectIds as strings for the ownership check.
+- **What I checked myself:** Reviewing the plan, I suspected `Object.assign` would replace
+  the whole nested eligibility object on a partial update. I tested it: a PUT with only
+  `{ eligibility: { minCgpa: 8 } }` wiped programs, years and branches.
+- **What I changed:** Gave Code0 the reproduction steps; it changed updateDrive to merge
+  eligibility key by key. Re-tested: only minCgpa changes now.
+- **Outcome:** Tested in Thunder Client: coordinator creates a drive (201), lists own
+  drives (200), student tries to create (403), partial update keeps other fields (200).
