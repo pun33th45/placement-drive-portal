@@ -332,6 +332,20 @@ code {
   outline-offset: 1px;
 }
 
+td select {
+  font: inherit;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+td select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 .form fieldset {
   border: 1px solid var(--border);
   border-radius: var(--radius);

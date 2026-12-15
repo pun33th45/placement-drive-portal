@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import * as api from '../api/client';
 import { getErrorData } from '../api/client';
 import ErrorMessage from '../components/ErrorMessage';
-import EligibilityBadge from '../components/EligibilityBadge';
+import EligibilityBadge, { EligibilityReasons } from '../components/EligibilityBadge';
 
 const PROGRAMS = ['BTech', 'BCA', 'MCA', 'MTech'];
 const YEARS = [1, 2, 3, 4];
@@ -273,6 +273,7 @@ function StudentDashboard() {
                     <dt>Deadline</dt>
                     <dd>{formatDate(drive.deadline)}</dd>
                   </dl>
+                  <EligibilityReasons eligibility={drive.myEligibility} />
                   <DeadlineChip deadline={drive.deadline} />
                   <div className="card-footer">
                     <button
