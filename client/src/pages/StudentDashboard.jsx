@@ -21,6 +21,18 @@ function formatDate(value) {
   return new Date(value).toLocaleDateString();
 }
 
+function DeadlineChip({ deadline }) {
+  const days = Math.ceil((new Date(deadline) - new Date()) / (1000 * 60 * 60 * 24));
+
+  if (days < 0) {
+    return <span className="deadline-chip deadline-chip-danger">Closed</span>;
+  }
+  if (days <= 3) {
+    return <span className="deadline-chip deadline-chip-warning">Closes in {days}d</span>;
+  }
+  return <span className="deadline-chip">Closes in {days}d</span>;
+}
+
 function StudentDashboard() {
   const { user, setUser } = useAuth();
 
@@ -109,155 +121,225 @@ function StudentDashboard() {
     fetchApplications();
   }
 
+  const eligibleCount = drives.filter((drive) => drive.myEligibility?.eligible).length;
+  const shortlistedCount = applications.filter((a) => a.status === 'shortlisted').length;
+
   return (
-    <div>
-      <section className="card">
-        <h2>My Profile</h2>
-        {!editingProfile ? (
-          <>
-            <p>Program: {user.program || 'not set'}</p>
-            <p>Year: {user.year ?? 'not set'}</p>
-            <p>Branch: {user.branch || 'not set'}</p>
-            <p>CGPA: {user.cgpa ?? 'not set'}</p>
-            <button
-              type="button"
-              className="button"
-              onClick={() => {
-                setProfileForm(profileFormFrom(user));
-                setEditingProfile(true);
-              }}
-            >
-              Edit profile
-            </button>
-          </>
-        ) : (
-          <form className="form" onSubmit={handleProfileSubmit}>
-            <ErrorMessage error={profileError} />
-            <label>
-              Program
-              <select name="program" value={profileForm.program} onChange={handleProfileChange}>
-                <option value="">Select program</option>
-                {PROGRAMS.map((program) => (
-                  <option key={program} value={program}>
-                    {program}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Year
-              <select name="year" value={profileForm.year} onChange={handleProfileChange}>
-                <option value="">Select year</option>
-                {YEARS.map((year) => (
-                  <option key={year} value={year}>
-                    {year}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Branch
-              <input
-                type="text"
-                name="branch"
-                value={profileForm.branch}
-                onChange={handleProfileChange}
-              />
-            </label>
-            <label>
-              CGPA
-              <input
-                type="number"
-                name="cgpa"
-                min="0"
-                max="10"
-                step="0.01"
-                value={profileForm.cgpa}
-                onChange={handleProfileChange}
-              />
-            </label>
-            <div className="form-actions">
-              <button type="submit" className="button" disabled={profileSubmitting}>
-                {profileSubmitting ? 'Saving...' : 'Save'}
-              </button>
+    <div className="dashboard-layout">
+      <aside className="dashboard-sidebar">
+        <section className="card">
+          <div className="page-header">
+            <div className="page-header-title">
+              <h2>My Profile</h2>
+            </div>
+            {!editingProfile && (
               <button
                 type="button"
-                className="button button-secondary"
-                onClick={() => setEditingProfile(false)}
+                className="button button-sm"
+                onClick={() => {
+                  setProfileForm(profileFormFrom(user));
+                  setEditingProfile(true);
+                }}
               >
-                Cancel
+                Edit
               </button>
-            </div>
-          </form>
-        )}
-      </section>
-
-      <section>
-        <h2>Drives</h2>
-        <ErrorMessage error={drivesError} />
-        {drivesLoading ? (
-          <p className="loading">Loading drives...</p>
-        ) : (
-          <div className="card-grid">
-            {drives.map((drive) => (
-              <div className="card" key={drive._id}>
-                <h3>{drive.title}</h3>
-                <p>{drive.company}</p>
-                <p>Stipend: {drive.stipend || 'not specified'}</p>
-                <p>Location: {drive.location || 'not specified'}</p>
-                <p>Mode: {drive.mode}</p>
-                <p>Deadline: {formatDate(drive.deadline)}</p>
-                <EligibilityBadge eligibility={drive.myEligibility} />
-                <div className="form-actions">
-                  <button
-                    type="button"
-                    className="button"
-                    disabled={
-                      drive.hasApplied || !drive.myEligibility?.eligible || applyingId === drive._id
-                    }
-                    onClick={() => handleApply(drive._id)}
-                  >
-                    {drive.hasApplied ? 'Applied' : applyingId === drive._id ? 'Applying...' : 'Apply'}
-                  </button>
-                </div>
-              </div>
-            ))}
+            )}
           </div>
-        )}
-      </section>
+          {!editingProfile ? (
+            <div>
+              <div className="kv-row">
+                <span className="kv-label">Program</span>
+                <span className="kv-value">{user.program || 'not set'}</span>
+              </div>
+              <div className="kv-row">
+                <span className="kv-label">Year</span>
+                <span className="kv-value">{user.year ?? 'not set'}</span>
+              </div>
+              <div className="kv-row">
+                <span className="kv-label">Branch</span>
+                <span className="kv-value">{user.branch || 'not set'}</span>
+              </div>
+              <div className="kv-row">
+                <span className="kv-label">CGPA</span>
+                <span className="kv-value">{user.cgpa ?? 'not set'}</span>
+              </div>
+            </div>
+          ) : (
+            <form className="form" onSubmit={handleProfileSubmit}>
+              <ErrorMessage error={profileError} />
+              <label>
+                Program
+                <select name="program" value={profileForm.program} onChange={handleProfileChange}>
+                  <option value="">Select program</option>
+                  {PROGRAMS.map((program) => (
+                    <option key={program} value={program}>
+                      {program}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Year
+                <select name="year" value={profileForm.year} onChange={handleProfileChange}>
+                  <option value="">Select year</option>
+                  {YEARS.map((year) => (
+                    <option key={year} value={year}>
+                      {year}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Branch
+                <input
+                  type="text"
+                  name="branch"
+                  value={profileForm.branch}
+                  onChange={handleProfileChange}
+                />
+              </label>
+              <label>
+                CGPA
+                <input
+                  type="number"
+                  name="cgpa"
+                  min="0"
+                  max="10"
+                  step="0.01"
+                  value={profileForm.cgpa}
+                  onChange={handleProfileChange}
+                />
+              </label>
+              <div className="form-actions">
+                <button type="submit" className="button" disabled={profileSubmitting}>
+                  {profileSubmitting ? 'Saving...' : 'Save'}
+                </button>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  onClick={() => setEditingProfile(false)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )}
+        </section>
+      </aside>
 
-      <section>
-        <h2>My Applications</h2>
-        <ErrorMessage error={applicationsError} />
-        {applicationsLoading ? (
-          <p className="loading">Loading applications...</p>
-        ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>Company</th>
-                <th>Title</th>
-                <th>Deadline</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {applications.map((application) => (
-                <tr key={application._id}>
-                  <td>{application.drive.company}</td>
-                  <td>{application.drive.title}</td>
-                  <td>{formatDate(application.drive.deadline)}</td>
-                  <td>
-                    <span className={`badge badge-${application.status}`}>
-                      {application.status}
-                    </span>
-                  </td>
-                </tr>
+      <div className="dashboard-main">
+        <section>
+          <div className="page-header">
+            <div className="page-header-title">
+              <h2>Drives</h2>
+              <p className="page-header-subtitle">Browse open drives and apply</p>
+            </div>
+          </div>
+
+          <div className="stats-row">
+            <div className="stat">
+              <div className="stat-value">{eligibleCount}</div>
+              <div className="stat-label">Eligible drives</div>
+            </div>
+            <div className="stat">
+              <div className="stat-value">{applications.length}</div>
+              <div className="stat-label">Applied</div>
+            </div>
+            <div className="stat">
+              <div className="stat-value">{shortlistedCount}</div>
+              <div className="stat-label">Shortlisted</div>
+            </div>
+          </div>
+
+          <ErrorMessage error={drivesError} />
+          {drivesLoading ? (
+            <p className="loading">Loading drives...</p>
+          ) : drives.length === 0 ? (
+            <p className="empty-state">📭 No drives yet</p>
+          ) : (
+            <div className="card-grid">
+              {drives.map((drive) => (
+                <div className="card" key={drive._id}>
+                  <EligibilityBadge eligibility={drive.myEligibility} />
+                  <p className="eyebrow">{drive.company}</p>
+                  <h3 className="drive-title">{drive.title}</h3>
+                  <dl className="detail-list">
+                    <dt>Stipend</dt>
+                    <dd>{drive.stipend || 'not specified'}</dd>
+                    <dt>Location</dt>
+                    <dd>{drive.location || 'not specified'}</dd>
+                    <dt>Mode</dt>
+                    <dd>{drive.mode}</dd>
+                    <dt>Deadline</dt>
+                    <dd>{formatDate(drive.deadline)}</dd>
+                  </dl>
+                  <DeadlineChip deadline={drive.deadline} />
+                  <div className="card-footer">
+                    <button
+                      type="button"
+                      className={`button button-sm ${drive.hasApplied ? 'button-success' : ''}`}
+                      disabled={
+                        drive.hasApplied ||
+                        !drive.myEligibility?.eligible ||
+                        applyingId === drive._id
+                      }
+                      onClick={() => handleApply(drive._id)}
+                    >
+                      {drive.hasApplied
+                        ? 'Applied'
+                        : applyingId === drive._id
+                          ? 'Applying...'
+                          : 'Apply'}
+                    </button>
+                  </div>
+                </div>
               ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+            </div>
+          )}
+        </section>
+
+        <section>
+          <div className="page-header">
+            <div className="page-header-title">
+              <h2>My Applications</h2>
+              <p className="page-header-subtitle">Track the status of drives you've applied to</p>
+            </div>
+          </div>
+          <ErrorMessage error={applicationsError} />
+          {applicationsLoading ? (
+            <p className="loading">Loading applications...</p>
+          ) : applications.length === 0 ? (
+            <p className="empty-state">📭 No applications yet</p>
+          ) : (
+            <div className="card">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Company</th>
+                    <th>Title</th>
+                    <th>Deadline</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {applications.map((application) => (
+                    <tr key={application._id}>
+                      <td>{application.drive.company}</td>
+                      <td>{application.drive.title}</td>
+                      <td>{formatDate(application.drive.deadline)}</td>
+                      <td>
+                        <span className={`badge badge-${application.status}`}>
+                          {application.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

@@ -6,16 +6,18 @@ function EligibilityBadge({ eligibility }) {
   const { eligible, reasons } = eligibility;
 
   return (
-    <div>
+    <div className="eligibility-badge">
       <span className={`badge ${eligible ? 'badge-eligible' : 'badge-not-eligible'}`}>
         {eligible ? 'Eligible' : 'Not eligible'}
       </span>
       {!eligible && reasons?.length > 0 && (
-        <ul className="reasons-list">
-          {reasons.map((reason, index) => (
-            <li key={index}>{reason}</li>
-          ))}
-        </ul>
+        <div className="callout callout-danger">
+          <ul>
+            {reasons.map((reason, index) => (
+              <li key={index}>{reason}</li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );
